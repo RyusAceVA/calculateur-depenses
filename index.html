@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#FAF8FF" />
+    <meta
+      name="description"
+      content="Mon Panier & Dépenses — Calculateur de dépenses visuel, simple et sans Excel, conçu avec Material 3 Expressive."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <title>Mes Dépenses — Calculateur Visuel M3E</title>
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('expressive-kit-theme-v1');
+          var s = raw ? JSON.parse(raw) : {};
+          var m = s.mode || 'light';
+          var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var r = m === 'system' ? (dark ? 'dark' : 'light') : m;
+          document.documentElement.dataset.ekMode = r;
+          document.documentElement.style.colorScheme = r === 'light' ? 'light' : 'dark';
+          document.documentElement.style.backgroundColor =
+            r === 'oled' ? '#000000' : r === 'light' ? '#FAF8FF' : '#121318';
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

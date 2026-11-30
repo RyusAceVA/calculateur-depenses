@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "baseUrl": ".",
+    "paths": {
+      "@expressive-kit/tokens": ["./vendor/expressive-kit/tokens/dist/index.d.ts"],
+      "@expressive-kit/color": ["./vendor/expressive-kit/color/dist/index.d.ts"],
+      "@expressive-kit/shapes": ["./vendor/expressive-kit/shapes/dist/index.d.ts"],
+      "@expressive-kit/motion": ["./vendor/expressive-kit/motion/dist/index.d.ts"],
+      "@expressive-kit/theme": ["./vendor/expressive-kit/theme/dist/index.d.ts"],
+      "@expressive-kit/adaptive": ["./vendor/expressive-kit/adaptive/dist/index.d.ts"],
+      "@expressive-kit/icons": ["./vendor/expressive-kit/icons/dist/index.d.ts"],
+      "@expressive-kit/components": ["./vendor/expressive-kit/components/dist/index.d.ts"]
+    }
+  },
+  "include": ["src", "vite.config.ts"]
+}

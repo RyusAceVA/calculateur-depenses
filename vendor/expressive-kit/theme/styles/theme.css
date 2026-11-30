@@ -1,0 +1,136 @@
+/* Expressive Kit Base Theme Stylesheet (Material 3 Expressive) */
+@import "@expressive-kit/tokens/css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--ek-font-plain);
+  background-color: var(--ek-color-background, #121318);
+  color: var(--ek-color-on-background, #e4e1ec);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--ek-color-background, #121318);
+  color: var(--ek-color-on-background, #e4e1ec);
+  font-family: var(--ek-font-plain);
+  font-size: var(--ek-type-body-large-size, 1rem);
+  line-height: var(--ek-type-body-large-line-height, 1.5rem);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Expressive Focus Ring (fixes Android's broken animated focus ring!) */
+:where(button, a, input, select, textarea, [tabindex], [role="button"], [role="tab"], [role="menuitem"], .ek-focusable):focus-visible {
+  outline: 3px solid var(--ek-color-primary);
+  outline-offset: 2px;
+  transition: outline-offset 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Native View Transitions API Circular Theme Reveal */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* OLED crisp hairline borders */
+[data-ek-mode="oled"] .ek-oled-border {
+  border: 1px solid color-mix(in srgb, var(--ek-color-outline) 50%, transparent);
+}
+
+/* Typography Role Utility Classes (Standard + Emphasized) */
+.ek-display-large { font-family: var(--ek-font-brand); font-size: var(--ek-type-display-large-size); line-height: var(--ek-type-display-large-line-height); font-weight: var(--ek-type-display-large-weight); letter-spacing: var(--ek-type-display-large-tracking); }
+.ek-display-large-emphasized { font-family: var(--ek-font-brand); font-size: var(--ek-type-display-large-size); line-height: var(--ek-type-display-large-line-height); font-weight: var(--ek-type-display-large-weight-emphasized); letter-spacing: var(--ek-type-display-large-tracking); }
+.ek-display-medium { font-family: var(--ek-font-brand); font-size: var(--ek-type-display-medium-size); line-height: var(--ek-type-display-medium-line-height); font-weight: var(--ek-type-display-medium-weight); }
+.ek-display-medium-emphasized { font-family: var(--ek-font-brand); font-size: var(--ek-type-display-medium-size); line-height: var(--ek-type-display-medium-line-height); font-weight: var(--ek-type-display-medium-weight-emphasized); }
+.ek-display-small { font-family: var(--ek-font-brand); font-size: var(--ek-type-display-small-size); line-height: var(--ek-type-display-small-line-height); font-weight: var(--ek-type-display-small-weight); }
+.ek-display-small-emphasized { font-family: var(--ek-font-brand); font-size: var(--ek-type-display-small-size); line-height: var(--ek-type-display-small-line-height); font-weight: var(--ek-type-display-small-weight-emphasized); }
+
+.ek-headline-large { font-family: var(--ek-font-brand); font-size: var(--ek-type-headline-large-size); line-height: var(--ek-type-headline-large-line-height); font-weight: var(--ek-type-headline-large-weight); }
+.ek-headline-large-emphasized { font-family: var(--ek-font-brand); font-size: var(--ek-type-headline-large-size); line-height: var(--ek-type-headline-large-line-height); font-weight: var(--ek-type-headline-large-weight-emphasized); }
+.ek-headline-medium { font-family: var(--ek-font-brand); font-size: var(--ek-type-headline-medium-size); line-height: var(--ek-type-headline-medium-line-height); font-weight: var(--ek-type-headline-medium-weight); }
+.ek-headline-medium-emphasized { font-family: var(--ek-font-brand); font-size: var(--ek-type-headline-medium-size); line-height: var(--ek-type-headline-medium-line-height); font-weight: var(--ek-type-headline-medium-weight-emphasized); }
+.ek-headline-small { font-family: var(--ek-font-brand); font-size: var(--ek-type-headline-small-size); line-height: var(--ek-type-headline-small-line-height); font-weight: var(--ek-type-headline-small-weight); }
+.ek-headline-small-emphasized { font-family: var(--ek-font-brand); font-size: var(--ek-type-headline-small-size); line-height: var(--ek-type-headline-small-line-height); font-weight: var(--ek-type-headline-small-weight-emphasized); }
+
+.ek-title-large { font-family: var(--ek-font-brand); font-size: var(--ek-type-title-large-size); line-height: var(--ek-type-title-large-line-height); font-weight: var(--ek-type-title-large-weight); }
+.ek-title-large-emphasized { font-family: var(--ek-font-brand); font-size: var(--ek-type-title-large-size); line-height: var(--ek-type-title-large-line-height); font-weight: var(--ek-type-title-large-weight-emphasized); }
+.ek-title-medium { font-family: var(--ek-font-plain); font-size: var(--ek-type-title-medium-size); line-height: var(--ek-type-title-medium-line-height); font-weight: var(--ek-type-title-medium-weight); letter-spacing: var(--ek-type-title-medium-tracking); }
+.ek-title-medium-emphasized { font-family: var(--ek-font-plain); font-size: var(--ek-type-title-medium-size); line-height: var(--ek-type-title-medium-line-height); font-weight: var(--ek-type-title-medium-weight-emphasized); letter-spacing: var(--ek-type-title-medium-tracking); }
+.ek-title-small { font-family: var(--ek-font-plain); font-size: var(--ek-type-title-small-size); line-height: var(--ek-type-title-small-line-height); font-weight: var(--ek-type-title-small-weight); }
+.ek-title-small-emphasized { font-family: var(--ek-font-plain); font-size: var(--ek-type-title-small-size); line-height: var(--ek-type-title-small-line-height); font-weight: var(--ek-type-title-small-weight-emphasized); }
+
+.ek-body-large { font-size: var(--ek-type-body-large-size); line-height: var(--ek-type-body-large-line-height); font-weight: var(--ek-type-body-large-weight); }
+.ek-body-medium { font-size: var(--ek-type-body-medium-size); line-height: var(--ek-type-body-medium-line-height); font-weight: var(--ek-type-body-medium-weight); }
+.ek-body-small { font-size: var(--ek-type-body-small-size); line-height: var(--ek-type-body-small-line-height); font-weight: var(--ek-type-body-small-weight); }
+
+.ek-label-large { font-size: var(--ek-type-label-large-size); line-height: var(--ek-type-label-large-line-height); font-weight: var(--ek-type-label-large-weight); }
+.ek-label-large-emphasized { font-size: var(--ek-type-label-large-size); line-height: var(--ek-type-label-large-line-height); font-weight: var(--ek-type-label-large-weight-emphasized); }
+.ek-label-medium { font-size: var(--ek-type-label-medium-size); line-height: var(--ek-type-label-medium-line-height); font-weight: var(--ek-type-label-medium-weight); letter-spacing: var(--ek-type-label-medium-tracking); }
+.ek-label-small { font-size: var(--ek-type-label-small-size); line-height: var(--ek-type-label-small-line-height); font-weight: var(--ek-type-label-small-weight); letter-spacing: var(--ek-type-label-small-tracking); }
+
+/* Reduced motion CSS safeguard (OS preference + in-app Reduced profile) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+[data-ek-motion="reduced"] *,
+[data-ek-motion="reduced"] *::before,
+[data-ek-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Visually hidden helper for screen readers */
+.ek-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Visually hidden until focused by keyboard navigation */
+.ek-sr-only-focusable:not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

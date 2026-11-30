@@ -1,0 +1,267 @@
+/* Expressive Kit Component Stylesheet (Material 3 Expressive) */
+
+/* ---- Shared State Layer & Touch Target Helpers ---- */
+.ek-btn,
+.ek-icon-btn,
+.ek-chip,
+.ek-toggle-choice,
+.ek-dock-item,
+.ek-nav-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  font-family: var(--ek-font-plain);
+  cursor: pointer;
+  user-select: none;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--ek-motion-fast-effects-duration, 150ms) ease,
+    color var(--ek-motion-fast-effects-duration, 150ms) ease,
+    border-color var(--ek-motion-fast-effects-duration, 150ms) ease,
+    border-radius var(--ek-motion-fast-spatial-duration, 240ms) var(--ek-motion-fast-spatial-easing, ease),
+    box-shadow var(--ek-motion-fast-effects-duration, 150ms) ease;
+}
+
+.ek-btn::after,
+.ek-icon-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+
+.ek-btn:hover:not(:disabled)::after,
+.ek-icon-btn:hover:not(:disabled)::after {
+  opacity: var(--ek-opacity-hover, 0.08);
+}
+
+.ek-btn:active:not(:disabled)::after,
+.ek-icon-btn:active:not(:disabled)::after {
+  opacity: var(--ek-opacity-pressed, 0.14);
+}
+
+.ek-btn:disabled,
+.ek-icon-btn:disabled {
+  cursor: not-allowed;
+  opacity: var(--ek-opacity-disabled-content, 0.38);
+}
+
+/* Expressive Press-Morph: Pill -> Rounded Square on active press (guarded for Reduced/Lite) */
+:root:not([data-ek-motion="reduced"]):not([data-ek-motion="lite"]) .ek-btn--press-morph:active:not(:disabled) {
+  border-radius: var(--ek-radius-medium, 12px);
+}
+
+/* Visible keyboard focus rings for custom Checkbox, Radio, and Slider controls (WCAG 2.4.7) */
+.ek-checkbox-input:focus-visible + .ek-checkbox-box,
+.ek-radio-input:focus-visible + .ek-radio-dot {
+  outline: 3px solid var(--ek-color-primary);
+  outline-offset: 2px;
+}
+
+.ek-slider-wrap:has(input:focus-visible) {
+  outline: 3px solid var(--ek-color-primary);
+  outline-offset: 4px;
+  border-radius: 9999px;
+}
+
+/* ---- Button Variants ---- */
+.ek-btn--filled {
+  background: var(--ek-color-primary);
+  color: var(--ek-color-on-primary);
+}
+.ek-btn--tonal {
+  background: var(--ek-color-secondary-container);
+  color: var(--ek-color-on-secondary-container);
+}
+.ek-btn--elevated {
+  background: var(--ek-color-surface-container-low);
+  color: var(--ek-color-primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+.ek-btn--outlined {
+  background: transparent;
+  color: var(--ek-color-primary);
+  border: 1.5px solid var(--ek-color-outline);
+}
+.ek-btn--text {
+  background: transparent;
+  color: var(--ek-color-primary);
+}
+
+/* ---- Card ---- */
+.ek-card {
+  position: relative;
+  border-radius: var(--ek-radius-card, 20px);
+  color: var(--ek-color-on-surface);
+  transition:
+    background-color var(--ek-motion-fast-effects-duration, 150ms) ease,
+    border-color var(--ek-motion-fast-effects-duration, 150ms) ease,
+    box-shadow var(--ek-motion-fast-effects-duration, 150ms) ease;
+}
+.ek-card--filled {
+  background: var(--ek-color-surface-container);
+}
+.ek-card--tonal {
+  background: var(--ek-color-surface-container-high);
+}
+.ek-card--elevated {
+  background: var(--ek-color-surface-container-low);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+.ek-card--outlined {
+  background: var(--ek-color-surface);
+  border: 1px solid var(--ek-color-outline-variant);
+}
+.ek-card--hero {
+  background: var(--ek-color-primary-container);
+  color: var(--ek-color-on-primary-container);
+  border-radius: var(--ek-radius-hero-card, 28px);
+}
+[data-ek-mode="oled"] .ek-card--filled,
+[data-ek-mode="oled"] .ek-card--elevated,
+[data-ek-mode="oled"] .ek-card--tonal {
+  border: 1px solid color-mix(in srgb, var(--ek-color-outline) 35%, transparent);
+}
+
+/* ---- Inputs & Form Controls ---- */
+.ek-field-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+.ek-field-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: var(--ek-radius-large, 16px);
+  background: var(--ek-color-surface-container-highest);
+  border: 1.5px solid transparent;
+  color: var(--ek-color-on-surface);
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+.ek-field-box--outlined {
+  background: var(--ek-color-surface);
+  border-color: var(--ek-color-outline);
+}
+.ek-field-box:focus-within {
+  border-color: var(--ek-color-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ek-color-primary) 22%, transparent);
+}
+.ek-field-box--error {
+  border-color: var(--ek-color-error);
+}
+.ek-field-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-family: var(--ek-font-plain);
+  font-size: var(--ek-type-body-large-size, 1rem);
+  padding: 12px 0;
+}
+.ek-field-input::placeholder {
+  color: var(--ek-color-on-surface-variant);
+  opacity: 0.72;
+}
+
+/* ---- Skeleton Shimmer / Pulse ---- */
+@keyframes ek-skeleton-pulse {
+  0%, 100% { opacity: var(--ek-opacity-skeleton-min, 0.45); }
+  50% { opacity: var(--ek-opacity-skeleton-max, 0.9); }
+}
+.ek-skeleton {
+  background: var(--ek-color-surface-container-highest);
+  border-radius: var(--ek-radius-card, 20px);
+  animation: ek-skeleton-pulse calc(1.8s / var(--ek-motion-time-scale, 1)) ease-in-out infinite;
+}
+.ek-skeleton--calm {
+  animation: none;
+  opacity: var(--ek-opacity-skeleton-calm, 0.65);
+}
+
+/* ---- Floating Expressive Dock ---- */
+.ek-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: var(--ek-radius-dock, 28px);
+  background: color-mix(in srgb, var(--ek-color-surface-container-high) 92%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+}
+[data-ek-mode="oled"] .ek-dock {
+  background: #050507;
+  border: 1px solid color-mix(in srgb, var(--ek-color-outline) 50%, transparent);
+}
+
+/* ---- DataTable ---- */
+.ek-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--ek-radius-card, 20px);
+  background: var(--ek-color-surface-container-low);
+  border: 1px solid var(--ek-color-outline-variant);
+}
+.ek-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: var(--ek-type-body-medium-size, 0.875rem);
+}
+.ek-table th {
+  padding: 14px 16px;
+  font-weight: 600;
+  color: var(--ek-color-on-surface-variant);
+  background: var(--ek-color-surface-container);
+  border-bottom: 1px solid var(--ek-color-outline-variant);
+  white-space: nowrap;
+}
+.ek-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ek-color-outline-variant) 55%, transparent);
+}
+.ek-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.ek-table tbody tr:hover {
+  background: color-mix(in srgb, var(--ek-color-primary) 6%, transparent);
+}
+
+/* ---- Modal Backdrop ---- */
+.ek-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, var(--ek-opacity-scrim, 0.42));
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+/* ---- Responsive Utility ---- */
+.ek-scroll-hide::-webkit-scrollbar {
+  display: none;
+}
+.ek-scroll-hide {
+  scrollbar-width: none;
+}
