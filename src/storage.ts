@@ -7,60 +7,28 @@ export interface AppStorageState {
   readonly activeListId: string;
 }
 
-export function createStarterState(): AppStorageState {
+export function createEmptyState(): AppStorageState {
   const now = Date.now();
-  const starterList: ExpenseList = {
-    id: 'list-starter',
-    name: 'Déco & Appartement',
-    budget: 250,
+  const initialList: ExpenseList = {
+    id: `list-${now.toString(36)}`,
+    name: 'Ma liste de dépenses',
+    items: [],
     createdAt: now,
-    items: [
-      {
-        id: 'item-bougie',
-        name: 'Bougie parfumée vanille & ambre',
-        unitPrice: 18.5,
-        quantity: 2,
-        unitsPerPack: 1,
-        category: 'maison',
-        note: 'Pour le salon et la chambre',
-        createdAt: now - 3000,
-      },
-      {
-        id: 'item-coussin',
-        name: 'Housse de coussin en lin',
-        unitPrice: 24.9,
-        quantity: 3,
-        unitsPerPack: 1,
-        category: 'maison',
-        note: 'Coloris beige sable',
-        createdAt: now - 2000,
-      },
-      {
-        id: 'item-verres',
-        name: 'Coffret verres à cocktail (lot de 6)',
-        unitPrice: 29.0,
-        quantity: 2,
-        unitsPerPack: 6,
-        category: 'courses',
-        note: '2 coffrets = 12 verres au total',
-        createdAt: now - 1000,
-      },
-    ],
   };
 
   return {
-    lists: [starterList],
-    activeListId: starterList.id,
+    lists: [initialList],
+    activeListId: initialList.id,
   };
 }
 
 export function loadStorageState(): AppStorageState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createStarterState();
+    if (!raw) return createEmptyState();
     const parsed = JSON.parse(raw) as Partial<AppStorageState>;
     if (!Array.isArray(parsed.lists) || parsed.lists.length === 0) {
-      return createStarterState();
+      return createEmptyState();
     }
     const activeListId =
       typeof parsed.activeListId === 'string' &&
@@ -72,7 +40,7 @@ export function loadStorageState(): AppStorageState {
       activeListId,
     };
   } catch {
-    return createStarterState();
+    return createEmptyState();
   }
 }
 
@@ -82,5 +50,13 @@ export function saveStorageState(state: AppStorageState): boolean {
     return true;
   } catch {
     return false;
+  }
+}
+
+export function clearStorageState(): void {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // ignore
   }
 }

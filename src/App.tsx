@@ -1,16 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  FolderKanban,
   Moon,
+  Palette,
   PieChart,
   Plus,
+  RotateCcw,
+  Settings,
   ShoppingBag,
-  SlidersHorizontal,
-  Sparkles,
   Sun,
 } from 'lucide-react';
 import { ReadableContent, ResponsiveGrid } from '@expressive-kit/adaptive';
 import {
-  AdaptiveNavigationScaffold,
+  Button,
   Card,
   Chip,
   Dialog,
@@ -20,19 +22,28 @@ import {
   IconButton,
   SearchField,
   Select,
-  TonalIconBadge,
   TopAppBar,
   WavyProgress,
   useSnackbar,
   type NavDestination,
 } from '@expressive-kit/components';
 import { useExpressiveTheme } from '@expressive-kit/theme';
+import { AppearanceView } from './components/AppearanceView';
+import { ArcSidebarShell } from './components/ArcSidebarShell';
 import { CategoryIcon } from './components/CategoryIcon';
 import { ExpenseItemCard } from './components/ExpenseItemCard';
+import { GeneralSettingsView } from './components/GeneralSettingsView';
+import { ImageCropDialog } from './components/ImageCropDialog';
 import { ItemFormSheet } from './components/ItemFormSheet';
-import { SettingsAndListsView } from './components/SettingsAndListsView';
+import { ListsView } from './components/ListsView';
 import { SummaryView } from './components/SummaryView';
-import { createStarterState, loadStorageState, saveStorageState, type AppStorageState } from './storage';
+import {
+  clearStorageState,
+  createEmptyState,
+  loadStorageState,
+  saveStorageState,
+  type AppStorageState,
+} from './storage';
 import { CATEGORIES, type ExpenseCategory, type ExpenseItem, type ExpenseList, type SortMode } from './types';
 import {
   createId,
@@ -43,10 +54,10 @@ import {
   getListTotals,
 } from './utils';
 
-type TabId = 'depenses' | 'recap' | 'listes';
+type TabId = 'depenses' | 'recap' | 'listes' | 'apparence' | 'parametres';
 
 export function App() {
-  const { isLight, scheme, setMode } = useExpressiveTheme();
+  const { isLight, setMode } = useExpressiveTheme();
   const { showSnackbar } = useSnackbar();
 
   const [state, setState] = useState<AppStorageState>(() => loadStorageState());
@@ -58,6 +69,8 @@ export function App() {
   const [formOpen, setFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<ExpenseItem | null>(null);
   const [previewItem, setPreviewItem] = useState<ExpenseItem | null>(null);
+  const [quickCropTarget, setQuickCropTarget] = useState<{ itemId: string; src: string } | null>(null);
+  const [quickResetOpen, setQuickResetOpen] = useState(false);
 
   useEffect(() => {
     const ok = saveStorageState(state);
@@ -144,12 +157,17 @@ export function App() {
     }));
   };
 
-  const handleQuickPhotoChange = (id: string, dataUrl: string) => {
+  const handleQuickPhotoConfirm = (croppedDataUrl: string) => {
+    if (!quickCropTarget) return;
+    const { itemId } = quickCropTarget;
     updateActiveList((list) => ({
       ...list,
-      items: list.items.map((item) => (item.id === id ? { ...item, imageUrl: dataUrl } : item)),
+      items: list.items.map((item) =>
+        item.id === itemId ? { ...item, imageUrl: croppedDataUrl } : item,
+      ),
     }));
-    showSnackbar({ message: 'Photo d’illustration enregistrée !' });
+    setQuickCropTarget(null);
+    showSnackbar({ message: 'Photo recadrée et enregistrée !' });
   };
 
   const handleDeleteItem = (target: ExpenseItem) => {
@@ -186,6 +204,13 @@ export function App() {
     setSearch('');
   };
 
+  const handleRenameList = (listId: string, name: string) => {
+    setState((prev) => ({
+      ...prev,
+      lists: prev.lists.map((l) => (l.id === listId ? { ...l, name } : l)),
+    }));
+  };
+
   const handleUpdateBudget = (listId: string, budget?: number) => {
     setState((prev) => ({
       ...prev,
@@ -205,23 +230,17 @@ export function App() {
     showSnackbar({ message: 'Liste supprimée.' });
   };
 
-  const handleLoadStarterDemo = () => {
-    const demo = createStarterState().lists[0];
-    const cloned: ExpenseList = {
-      ...demo,
-      id: createId('list'),
-      name: `${demo.name} (exemple)`,
-      createdAt: Date.now(),
-    };
-    setState((prev) => ({
-      lists: [cloned, ...prev.lists],
-      activeListId: cloned.id,
-    }));
+  const handleGlobalReset = () => {
+    clearStorageState();
+    const clean = createEmptyState();
+    setState(clean);
+    setSearch('');
+    setSelectedCategory('all');
+    setSortMode('recent');
     setActiveTab('depenses');
-    showSnackbar({ message: 'Liste d’exemple chargée !' });
   };
 
-  const destinations: readonly NavDestination[] = useMemo(
+  const primaryDestinations: readonly NavDestination[] = useMemo(
     () => [
       {
         id: 'depenses',
@@ -238,12 +257,31 @@ export function App() {
       },
       {
         id: 'listes',
-        label: 'Listes & Thème',
-        icon: <SlidersHorizontal size={20} />,
+        label: 'Listes',
+        icon: <FolderKanban size={20} />,
+        shape: 'squircle',
+        badgeCount: state.lists.length > 1 ? state.lists.length : undefined,
+      },
+    ],
+    [activeList.items.length, state.lists.length],
+  );
+
+  const secondaryDestinations: readonly NavDestination[] = useMemo(
+    () => [
+      {
+        id: 'apparence',
+        label: 'Apparence',
+        icon: <Palette size={20} />,
+        shape: 'flower',
+      },
+      {
+        id: 'parametres',
+        label: 'Paramètres',
+        icon: <Settings size={20} />,
         shape: 'sunny',
       },
     ],
-    [activeList.items.length],
+    [],
   );
 
   const budgetRatio =
@@ -253,48 +291,43 @@ export function App() {
   const budgetRemaining =
     activeList.budget && activeList.budget > 0 ? activeList.budget - totals.totalPrice : null;
 
-  const brandHeader = (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 6px' }}>
-      <TonalIconBadge
-        icon={<Sparkles size={20} />}
-        accentColor={scheme.primary}
-        size={42}
-        shape="cookie9"
-      />
-      <div>
-        <div style={{ fontWeight: 800, fontSize: '1.05rem', lineHeight: 1.1 }}>Mes Dépenses</div>
-        <div style={{ fontSize: '0.76rem', color: 'var(--ek-color-on-surface-variant)' }}>
-          Calculateur M3E
-        </div>
-      </div>
-    </div>
-  );
+  const pageSubtitle =
+    activeTab === 'depenses'
+      ? 'Calculateur de dépenses visuel — zéro formule, tout est automatique'
+      : activeTab === 'recap'
+        ? 'Vue synthétique et export de ta liste'
+        : activeTab === 'listes'
+          ? 'Gère tes différentes listes et budgets'
+          : activeTab === 'apparence'
+            ? 'Personnalisation Material 3 Expressive'
+            : 'Sauvegarde locale et réinitialisation';
 
   return (
-    <AdaptiveNavigationScaffold
-      destinations={destinations}
+    <ArcSidebarShell
+      primaryDestinations={primaryDestinations}
+      secondaryDestinations={secondaryDestinations}
       selectedId={activeTab}
       onSelect={(id) => setActiveTab(id as TabId)}
-      dockStyle="shapes"
-      header={brandHeader}
-      railHeader={
-        <TonalIconBadge
-          icon={<Sparkles size={20} />}
-          accentColor={scheme.primary}
-          size={42}
-          shape="cookie9"
-        />
-      }
     >
       <TopAppBar
         title={activeList.name}
-        subtitle="Calculateur de dépenses visuel — zéro formule, tout est automatique"
+        subtitle={pageSubtitle}
         actions={
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <IconButton
+              variant="standard"
+              size="md"
+              label="Reset global (tout effacer)"
+              title="Reset global (tout effacer)"
+              onClick={() => setQuickResetOpen(true)}
+            >
+              <RotateCcw size={18} />
+            </IconButton>
             <IconButton
               variant="tonal"
               size="md"
               label={isLight ? 'Passer en mode sombre' : 'Passer en mode clair'}
+              title={isLight ? 'Mode sombre' : 'Mode clair'}
               onClick={(e) => setMode(isLight ? 'dark' : 'light', e)}
             >
               {isLight ? <Moon size={18} /> : <Sun size={18} />}
@@ -389,54 +422,58 @@ export function App() {
                 ) : null}
               </Card>
 
-              {/* Search, sort & category filters */}
-              <div className="controls-bar">
-                <div className="controls-search">
-                  <SearchField
-                    value={search}
-                    onChange={setSearch}
-                    placeholder="Rechercher un objet ou une note..."
-                    ariaLabel="Rechercher un objet"
-                  />
-                </div>
-                <div style={{ minWidth: 190 }}>
-                  <Select
-                    label="Trier par"
-                    value={sortMode}
-                    onChange={(v) => setSortMode(v as SortMode)}
-                    options={[
-                      { value: 'recent', label: 'Plus récents' },
-                      { value: 'totalDesc', label: 'Prix total décroissant' },
-                      { value: 'totalAsc', label: 'Prix total croissant' },
-                      { value: 'qtyDesc', label: 'Quantité totale' },
-                      { value: 'nameAsc', label: 'Nom (A → Z)' },
-                    ]}
-                  />
-                </div>
-              </div>
+              {/* Search, sort & category filters (only shown when list has items) */}
+              {activeList.items.length > 0 ? (
+                <>
+                  <div className="controls-bar">
+                    <div className="controls-search">
+                      <SearchField
+                        value={search}
+                        onChange={setSearch}
+                        placeholder="Rechercher un objet ou une note..."
+                        ariaLabel="Rechercher un objet"
+                      />
+                    </div>
+                    <div style={{ minWidth: 190 }}>
+                      <Select
+                        label="Trier par"
+                        value={sortMode}
+                        onChange={(v) => setSortMode(v as SortMode)}
+                        options={[
+                          { value: 'recent', label: 'Plus récents' },
+                          { value: 'totalDesc', label: 'Prix total décroissant' },
+                          { value: 'totalAsc', label: 'Prix total croissant' },
+                          { value: 'qtyDesc', label: 'Quantité totale' },
+                          { value: 'nameAsc', label: 'Nom (A → Z)' },
+                        ]}
+                      />
+                    </div>
+                  </div>
 
-              <div className="category-chips-row" role="group" aria-label="Filtrer par catégorie">
-                <Chip
-                  label={`Tout (${activeList.items.length})`}
-                  selected={selectedCategory === 'all'}
-                  onClick={() => setSelectedCategory('all')}
-                />
-                {CATEGORIES.map((cat) => {
-                  const count = activeList.items.filter((i) => i.category === cat.id).length;
-                  if (count === 0 && selectedCategory !== cat.id) return null;
-                  return (
+                  <div className="category-chips-row" role="group" aria-label="Filtrer par catégorie">
                     <Chip
-                      key={cat.id}
-                      label={`${cat.label} (${count})`}
-                      selected={selectedCategory === cat.id}
-                      icon={<CategoryIcon category={cat.id} size={15} />}
-                      onClick={() =>
-                        setSelectedCategory((prev) => (prev === cat.id ? 'all' : cat.id))
-                      }
+                      label={`Tout (${activeList.items.length})`}
+                      selected={selectedCategory === 'all'}
+                      onClick={() => setSelectedCategory('all')}
                     />
-                  );
-                })}
-              </div>
+                    {CATEGORIES.map((cat) => {
+                      const count = activeList.items.filter((i) => i.category === cat.id).length;
+                      if (count === 0 && selectedCategory !== cat.id) return null;
+                      return (
+                        <Chip
+                          key={cat.id}
+                          label={`${cat.label} (${count})`}
+                          selected={selectedCategory === cat.id}
+                          icon={<CategoryIcon category={cat.id} size={15} />}
+                          onClick={() =>
+                            setSelectedCategory((prev) => (prev === cat.id ? 'all' : cat.id))
+                          }
+                        />
+                      );
+                    })}
+                  </div>
+                </>
+              ) : null}
 
               {/* Expense items grid */}
               {filteredItems.length > 0 ? (
@@ -449,7 +486,9 @@ export function App() {
                       key={item.id}
                       item={item}
                       onQuantityChange={handleQuantityChange}
-                      onQuickPhotoChange={handleQuickPhotoChange}
+                      onQuickPhotoPick={(itemId, rawDataUrl) =>
+                        setQuickCropTarget({ itemId, src: rawDataUrl })
+                      }
                       onEdit={(target) => {
                         setEditingItem(target);
                         setFormOpen(true);
@@ -464,12 +503,12 @@ export function App() {
                   icon={<ShoppingBag size={32} />}
                   title={
                     activeList.items.length === 0
-                      ? 'Ta liste est encore vide'
+                      ? 'Ta liste est prête !'
                       : 'Aucun objet ne correspond'
                   }
                   description={
                     activeList.items.length === 0
-                      ? 'Ajoute ton premier objet avec son prix, sa quantité et une photo : tout se calcule tout seul !'
+                      ? 'Ajoute ton premier objet avec son prix, sa quantité et une photo : tout se calcule tout seul.'
                       : 'Essaie de modifier ta recherche ou de réinitialiser le filtre de catégorie.'
                   }
                   actionLabel={
@@ -501,7 +540,7 @@ export function App() {
           ) : null}
 
           {activeTab === 'listes' ? (
-            <SettingsAndListsView
+            <ListsView
               lists={state.lists}
               activeListId={state.activeListId}
               onSelectList={(id) => {
@@ -510,9 +549,19 @@ export function App() {
                 setSearch('');
               }}
               onCreateList={handleCreateList}
+              onRenameList={handleRenameList}
               onUpdateBudget={handleUpdateBudget}
               onDeleteList={handleDeleteList}
-              onLoadStarterDemo={handleLoadStarterDemo}
+            />
+          ) : null}
+
+          {activeTab === 'apparence' ? <AppearanceView /> : null}
+
+          {activeTab === 'parametres' ? (
+            <GeneralSettingsView
+              lists={state.lists}
+              activeList={activeList}
+              onGlobalReset={handleGlobalReset}
             />
           ) : null}
         </div>
@@ -545,6 +594,44 @@ export function App() {
         onSave={handleSaveItem}
       />
 
+      {/* Quick Card Photo Cropper */}
+      <ImageCropDialog
+        open={Boolean(quickCropTarget)}
+        imageSrc={quickCropTarget?.src ?? null}
+        onCancel={() => setQuickCropTarget(null)}
+        onConfirm={handleQuickPhotoConfirm}
+      />
+
+      {/* Quick Global Reset Confirmation Dialog */}
+      <Dialog
+        open={quickResetOpen}
+        onClose={() => setQuickResetOpen(false)}
+        title="Reset global ?"
+        description="Toutes tes listes, tes objets et tes photos enregistrées seront effacés pour repartir à zéro."
+        actions={
+          <>
+            <Button variant="text" onClick={() => setQuickResetOpen(false)}>
+              Annuler
+            </Button>
+            <Button
+              variant="filled"
+              leadingIcon={<RotateCcw size={16} />}
+              onClick={() => {
+                handleGlobalReset();
+                setQuickResetOpen(false);
+                showSnackbar({ message: 'Application entièrement réinitialisée.' });
+              }}
+              style={{
+                backgroundColor: 'var(--ek-color-error)',
+                color: 'var(--ek-color-on-error)',
+              }}
+            >
+              Oui, tout effacer
+            </Button>
+          </>
+        }
+      />
+
       {/* Full-size Photo Lightbox */}
       <Dialog
         open={Boolean(previewItem)}
@@ -560,6 +647,6 @@ export function App() {
           <img src={previewItem.imageUrl} alt={previewItem.name} className="lightbox-img" />
         ) : null}
       </Dialog>
-    </AdaptiveNavigationScaffold>
+    </ArcSidebarShell>
   );
 }

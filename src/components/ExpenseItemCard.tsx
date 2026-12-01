@@ -4,18 +4,18 @@ import { Card, IconButton, TonalIconBadge, Tooltip } from '@expressive-kit/compo
 import { useExpressiveTheme } from '@expressive-kit/theme';
 import { CATEGORIES, type ExpenseItem } from '../types';
 import {
-  compressImageFile,
   formatCurrency,
   formatNumber,
   getItemTotalPrice,
   getItemTotalQuantity,
+  readFileAsDataUrl,
 } from '../utils';
 import { CategoryIcon } from './CategoryIcon';
 
 interface ExpenseItemCardProps {
   item: ExpenseItem;
   onQuantityChange: (id: string, nextQty: number) => void;
-  onQuickPhotoChange: (id: string, dataUrl: string) => void;
+  onQuickPhotoPick: (id: string, rawDataUrl: string) => void;
   onEdit: (item: ExpenseItem) => void;
   onDelete: (item: ExpenseItem) => void;
   onPreviewImage: (item: ExpenseItem) => void;
@@ -24,7 +24,7 @@ interface ExpenseItemCardProps {
 export function ExpenseItemCard({
   item,
   onQuantityChange,
-  onQuickPhotoChange,
+  onQuickPhotoPick,
   onEdit,
   onDelete,
   onPreviewImage,
@@ -40,8 +40,8 @@ export function ExpenseItemCard({
     e.target.value = '';
     if (!file) return;
     try {
-      const compressed = await compressImageFile(file);
-      onQuickPhotoChange(item.id, compressed);
+      const rawDataUrl = await readFileAsDataUrl(file);
+      onQuickPhotoPick(item.id, rawDataUrl);
     } catch {
       // Handled gracefully if user picks an invalid file
     }

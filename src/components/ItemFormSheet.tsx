@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Camera, ImagePlus, Link2, Minus, Plus, Trash2 } from 'lucide-react';
+import { Camera, Crop, ImagePlus, Link2, Minus, Plus, Trash2 } from 'lucide-react';
 import { useWindowWidthClass } from '@expressive-kit/adaptive';
 import {
   Button,
@@ -11,8 +11,9 @@ import {
   TextField,
 } from '@expressive-kit/components';
 import { CATEGORIES, type ExpenseCategory, type ExpenseItem } from '../types';
-import { compressImageFile, formatCurrency, formatNumber, parseFrenchNumber } from '../utils';
+import { formatCurrency, formatNumber, parseFrenchNumber, readFileAsDataUrl } from '../utils';
 import { CategoryIcon } from './CategoryIcon';
+import { ImageCropDialog } from './ImageCropDialog';
 
 interface ItemFormSheetProps {
   open: boolean;
@@ -38,6 +39,7 @@ export function ItemFormSheet({ open, editingItem, onClose, onSave }: ItemFormSh
   const [isDragging, setIsDragging] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
+  const [cropSource, setCropSource] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -65,6 +67,7 @@ export function ItemFormSheet({ open, editingItem, onClose, onSave }: ItemFormSh
     setShowUrlInput(false);
     setPhotoError(null);
     setNameError(null);
+    setCropSource(null);
   }, [open, editingItem]);
 
   const unitPrice = parseFrenchNumber(unitPriceRaw);
@@ -80,8 +83,8 @@ export function ItemFormSheet({ open, editingItem, onClose, onSave }: ItemFormSh
       return;
     }
     try {
-      const dataUrl = await compressImageFile(file);
-      setImageUrl(dataUrl);
+      const dataUrl = await readFileAsDataUrl(file);
+      setCropSource(dataUrl);
       setShowUrlInput(false);
     } catch (err) {
       setPhotoError(err instanceof Error ? err.message : 'Erreur lors du chargement de la photo.');
@@ -141,6 +144,15 @@ export function ItemFormSheet({ open, editingItem, onClose, onSave }: ItemFormSh
                 gap: 8,
               }}
             >
+              <Button
+                type="button"
+                variant="tonal"
+                size="sm"
+                leadingIcon={<Crop size={15} />}
+                onClick={() => setCropSource(imageUrl)}
+              >
+                Recadrer
+              </Button>
               <Button
                 type="button"
                 variant="tonal"
@@ -412,29 +424,51 @@ export function ItemFormSheet({ open, editingItem, onClose, onSave }: ItemFormSh
 
   if (isCompact) {
     return (
-      <ExpressiveBottomSheet open={open} onClose={onClose} title={title}>
-        {formBody}
-      </ExpressiveBottomSheet>
+      <>
+        <ExpressiveBottomSheet open={open} onClose={onClose} title={title}>
+          {formBody}
+        </ExpressiveBottomSheet>
+        <ImageCropDialog
+          open={Boolean(cropSource)}
+          imageSrc={cropSource}
+          onCancel={() => setCropSource(null)}
+          onConfirm={(cropped) => {
+            setImageUrl(cropped);
+            setCropSource(null);
+          }}
+        />
+      </>
     );
   }
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      title={title}
-      actions={
-        <>
-          <Button type="button" variant="text" onClick={onClose}>
-            Annuler
-          </Button>
-          <ExpressiveCtaButton type="submit" form={formId}>
-            {editingItem ? 'Enregistrer les modifications' : 'Ajouter à ma liste'}
-          </ExpressiveCtaButton>
-        </>
-      }
-    >
-      <div style={{ maxHeight: '60vh', overflowY: 'auto', paddingRight: 4 }}>{formBody}</div>
-    </Dialog>
+    <>
+      <Dialog
+        open={open}
+        onClose={onClose}
+        title={title}
+        actions={
+          <>
+            <Button type="button" variant="text" onClick={onClose}>
+              Annuler
+            </Button>
+            <ExpressiveCtaButton type="submit" form={formId}>
+              {editingItem ? 'Enregistrer les modifications' : 'Ajouter à ma liste'}
+            </ExpressiveCtaButton>
+          </>
+        }
+      >
+        <div style={{ maxHeight: '60vh', overflowY: 'auto', paddingRight: 4 }}>{formBody}</div>
+      </Dialog>
+      <ImageCropDialog
+        open={Boolean(cropSource)}
+        imageSrc={cropSource}
+        onCancel={() => setCropSource(null)}
+        onConfirm={(cropped) => {
+          setImageUrl(cropped);
+          setCropSource(null);
+        }}
+      />
+    </>
   );
 }
