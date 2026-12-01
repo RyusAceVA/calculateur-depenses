@@ -73,7 +73,7 @@ export function AppearanceView() {
                 data-selected={paletteId === p.id}
                 whileHover={motionCfg.isCalm ? undefined : { y: -2, scale: 1.02 }}
                 whileTap={motionCfg.isCalm ? undefined : { scale: 0.96 }}
-                transition={motionCfg.fastSpatial}
+                transition={motionCfg.getTransition('fastSpatial')}
                 onClick={(e) => {
                   motionCfg.haptics.perform('selection');
                   setPaletteId(p.id, e);

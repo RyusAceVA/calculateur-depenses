@@ -347,7 +347,7 @@ export function App() {
             initial={motionCfg.isCalm ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.992 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={motionCfg.isCalm ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.992 }}
-            transition={motionCfg.fastSpatial}
+            transition={motionCfg.getTransition('fastSpatial')}
           >
             {activeTab === 'depenses' ? (
               <>
@@ -370,7 +370,7 @@ export function App() {
                         key={totals.totalPrice}
                         initial={motionCfg.isCalm ? false : { scale: 1.05, opacity: 0.8 }}
                         animate={{ scale: 1, opacity: 1 }}
-                        transition={motionCfg.fastSpatial}
+                        transition={motionCfg.getTransition('fastSpatial')}
                         className="hero-total-amount"
                       >
                         {formatCurrency(totals.totalPrice)}

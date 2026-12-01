@@ -88,7 +88,7 @@ export function ArcSidebarShell({
         data-expanded={isExpanded}
         whileHover={motionCfg.isCalm ? undefined : { x: isExpanded ? 3 : 0, scale: 1.015 }}
         whileTap={motionCfg.isCalm ? undefined : { scale: 0.96 }}
-        transition={motionCfg.fastSpatial}
+        transition={motionCfg.getTransition('fastSpatial')}
         onClick={() => {
           motionCfg.haptics.perform('selection');
           onSelect(dest.id);
@@ -100,7 +100,7 @@ export function ArcSidebarShell({
           <motion.span
             layoutId="arc-nav-active-pill"
             className="arc-nav-active-bg"
-            transition={motionCfg.defaultSpatial}
+            transition={motionCfg.getTransition('defaultSpatial')}
             aria-hidden="true"
           />
         ) : null}
@@ -192,7 +192,7 @@ export function ArcSidebarShell({
             data-expanded={isExpanded}
             whileHover={motionCfg.isCalm ? undefined : { scale: 1.02 }}
             whileTap={motionCfg.isCalm ? undefined : { scale: 0.96 }}
-            transition={motionCfg.fastSpatial}
+            transition={motionCfg.getTransition('fastSpatial')}
             onClick={() => {
               motionCfg.haptics.perform('light');
               setPinned((prev) => {

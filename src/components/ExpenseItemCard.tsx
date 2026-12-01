@@ -54,7 +54,7 @@ export function ExpenseItemCard({
     <motion.div
       layout={!motionCfg.isCalm}
       whileHover={motionCfg.isCalm ? undefined : { y: -4 }}
-      transition={motionCfg.fastSpatial}
+      transition={motionCfg.getTransition('fastSpatial')}
       style={{ height: '100%' }}
     >
       <Card variant="filled" padding={14} className="expense-card">
@@ -187,7 +187,7 @@ export function ExpenseItemCard({
             key={item.quantity}
             initial={motionCfg.isCalm ? false : { scale: 1.22 }}
             animate={{ scale: 1 }}
-            transition={motionCfg.fastSpatial}
+            transition={motionCfg.getTransition('fastSpatial')}
             className="qty-stepper-value"
           >
             {formatNumber(item.quantity)}
@@ -224,7 +224,7 @@ export function ExpenseItemCard({
             key={totalPrice}
             initial={motionCfg.isCalm ? false : { scale: 1.1, opacity: 0.75 }}
             animate={{ scale: 1, opacity: 1 }}
-            transition={motionCfg.fastSpatial}
+            transition={motionCfg.getTransition('fastSpatial')}
             className="expense-total-price"
           >
             {formatCurrency(totalPrice)}
