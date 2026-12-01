@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import { Pin, PinOff, Sparkles } from 'lucide-react';
 import { useWindowWidthClass } from '@expressive-kit/adaptive';
 import {
   FloatingExpressiveDock,
   IconButton,
-  TonalIconBadge,
   Tooltip,
   type NavDestination,
 } from '@expressive-kit/components';
+import { MorphingShapeContainer, useExpressiveMotion } from '@expressive-kit/motion';
+import type { ExpressiveShapeName } from '@expressive-kit/shapes';
 import { useExpressiveTheme } from '@expressive-kit/theme';
 
 const SIDEBAR_PIN_KEY = 'm3e-sidebar-pinned-v1';
@@ -29,6 +31,7 @@ export function ArcSidebarShell({
 }: ArcSidebarShellProps) {
   const { isCompact } = useWindowWidthClass();
   const { scheme } = useExpressiveTheme();
+  const motionCfg = useExpressiveMotion();
 
   const [pinned, setPinned] = useState<boolean>(() => {
     try {
@@ -49,6 +52,11 @@ export function ArcSidebarShell({
   }, [pinned]);
 
   const allDestinations = [...primaryDestinations, ...secondaryDestinations];
+  const brandShapes: ExpressiveShapeName[] = allDestinations.map((d) => d.shape ?? 'cookie9');
+  const activeIndex = Math.max(
+    0,
+    allDestinations.findIndex((d) => d.id === selectedId),
+  );
 
   if (isCompact) {
     return (
@@ -57,7 +65,10 @@ export function ArcSidebarShell({
         <FloatingExpressiveDock
           destinations={allDestinations}
           selectedId={selectedId}
-          onSelect={onSelect}
+          onSelect={(id) => {
+            motionCfg.haptics.perform('selection');
+            onSelect(id);
+          }}
           styleVariant="shapes"
         />
       </div>
@@ -69,16 +80,30 @@ export function ArcSidebarShell({
   const renderNavButton = (dest: NavDestination) => {
     const active = dest.id === selectedId;
     return (
-      <button
+      <motion.button
         key={dest.id}
         type="button"
         className="arc-nav-item"
         data-active={active}
         data-expanded={isExpanded}
-        onClick={() => onSelect(dest.id)}
+        whileHover={motionCfg.isCalm ? undefined : { x: isExpanded ? 3 : 0, scale: 1.015 }}
+        whileTap={motionCfg.isCalm ? undefined : { scale: 0.96 }}
+        transition={motionCfg.fastSpatial}
+        onClick={() => {
+          motionCfg.haptics.perform('selection');
+          onSelect(dest.id);
+        }}
         aria-current={active ? 'page' : undefined}
         title={!isExpanded ? dest.label : undefined}
       >
+        {active ? (
+          <motion.span
+            layoutId="arc-nav-active-pill"
+            className="arc-nav-active-bg"
+            transition={motionCfg.defaultSpatial}
+            aria-hidden="true"
+          />
+        ) : null}
         <span className="arc-nav-icon">
           {dest.icon}
           {!isExpanded && dest.badgeCount ? (
@@ -89,7 +114,7 @@ export function ArcSidebarShell({
         {isExpanded && dest.badgeCount ? (
           <span className="arc-nav-count-badge">{dest.badgeCount}</span>
         ) : null}
-      </button>
+      </motion.button>
     );
   };
 
@@ -107,15 +132,19 @@ export function ArcSidebarShell({
         }}
         aria-label="Navigation principale"
       >
-        {/* Sidebar Header: Brand + Pin/Collapse Toggle */}
+        {/* Sidebar Header: Morphing M3E Brand Emblem + Pin Toggle */}
         <div className="arc-sidebar-header">
           <div className="arc-brand">
-            <TonalIconBadge
-              icon={<Sparkles size={19} />}
-              accentColor={scheme.primary}
+            <MorphingShapeContainer
+              shapes={brandShapes}
+              activeIndex={activeIndex}
               size={40}
-              shape="cookie9"
-            />
+              containerColor={scheme.primaryContainer}
+              contentColor={scheme.onPrimaryContainer}
+              rotateOnMorph
+            >
+              <Sparkles size={19} />
+            </MorphingShapeContainer>
             <div className="arc-brand-text" data-expanded={isExpanded}>
               <div className="arc-brand-title">Mes Dépenses</div>
               <div className="arc-brand-sub">Calculateur M3E</div>
@@ -129,6 +158,7 @@ export function ArcSidebarShell({
                 size="sm"
                 label={pinned ? 'Rétracter la barre latérale' : 'Fixer la barre latérale'}
                 onClick={() => {
+                  motionCfg.haptics.perform('light');
                   setPinned((prev) => {
                     const next = !prev;
                     if (!next) setHovered(false);
@@ -154,13 +184,17 @@ export function ArcSidebarShell({
           {secondaryDestinations.map(renderNavButton)}
         </nav>
 
-        {/* Bottom quick status / pin hint */}
+        {/* Bottom pin/retract toggle */}
         <div className="arc-sidebar-footer">
-          <button
+          <motion.button
             type="button"
             className="arc-pin-pill"
             data-expanded={isExpanded}
+            whileHover={motionCfg.isCalm ? undefined : { scale: 1.02 }}
+            whileTap={motionCfg.isCalm ? undefined : { scale: 0.96 }}
+            transition={motionCfg.fastSpatial}
             onClick={() => {
+              motionCfg.haptics.perform('light');
               setPinned((prev) => {
                 const next = !prev;
                 if (!next) setHovered(false);
@@ -174,7 +208,7 @@ export function ArcSidebarShell({
             <span className="arc-nav-label">
               {pinned ? 'Rétracter' : 'Fixer la barre'}
             </span>
-          </button>
+          </motion.button>
         </div>
       </aside>
 

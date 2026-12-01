@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   FolderKanban,
   Moon,
@@ -27,6 +28,7 @@ import {
   useSnackbar,
   type NavDestination,
 } from '@expressive-kit/components';
+import { StaggeredReveal, useExpressiveMotion } from '@expressive-kit/motion';
 import { useExpressiveTheme } from '@expressive-kit/theme';
 import { AppearanceView } from './components/AppearanceView';
 import { ArcSidebarShell } from './components/ArcSidebarShell';
@@ -58,6 +60,7 @@ type TabId = 'depenses' | 'recap' | 'listes' | 'apparence' | 'parametres';
 
 export function App() {
   const { isLight, setMode } = useExpressiveTheme();
+  const motionCfg = useExpressiveMotion();
   const { showSnackbar } = useSnackbar();
 
   const [state, setState] = useState<AppStorageState>(() => loadStorageState());
@@ -337,26 +340,42 @@ export function App() {
       />
 
       <ReadableContent maxWidth={1120}>
-        <div className="app-page">
-          {activeTab === 'depenses' ? (
-            <>
-              {/* Hero Total Card */}
-              <Card variant="hero" padding={22} className="hero-summary">
-                <div className="hero-top-row">
-                  <div>
-                    <div
-                      style={{
-                        fontSize: '0.84rem',
-                        fontWeight: 700,
-                        opacity: 0.85,
-                        letterSpacing: '0.02em',
-                        textTransform: 'uppercase',
-                      }}
-                    >
-                      Prix total de la liste
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            className="app-page"
+            initial={motionCfg.isCalm ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.992 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={motionCfg.isCalm ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.992 }}
+            transition={motionCfg.fastSpatial}
+          >
+            {activeTab === 'depenses' ? (
+              <>
+                {/* Hero Total Card */}
+                <Card variant="hero" padding={22} className="hero-summary">
+                  <div className="hero-top-row">
+                    <div>
+                      <div
+                        style={{
+                          fontSize: '0.84rem',
+                          fontWeight: 700,
+                          opacity: 0.85,
+                          letterSpacing: '0.02em',
+                          textTransform: 'uppercase',
+                        }}
+                      >
+                        Prix total de la liste
+                      </div>
+                      <motion.div
+                        key={totals.totalPrice}
+                        initial={motionCfg.isCalm ? false : { scale: 1.05, opacity: 0.8 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={motionCfg.fastSpatial}
+                        className="hero-total-amount"
+                      >
+                        {formatCurrency(totals.totalPrice)}
+                      </motion.div>
                     </div>
-                    <div className="hero-total-amount">{formatCurrency(totals.totalPrice)}</div>
-                  </div>
 
                   <ExpressiveCtaButton
                     icon={<Plus size={18} />}
@@ -481,21 +500,22 @@ export function App() {
                   columns={{ compact: 1, medium: 2, expanded: 2, large: 3 }}
                   gap={16}
                 >
-                  {filteredItems.map((item) => (
-                    <ExpenseItemCard
-                      key={item.id}
-                      item={item}
-                      onQuantityChange={handleQuantityChange}
-                      onQuickPhotoPick={(itemId, rawDataUrl) =>
-                        setQuickCropTarget({ itemId, src: rawDataUrl })
-                      }
-                      onEdit={(target) => {
-                        setEditingItem(target);
-                        setFormOpen(true);
-                      }}
-                      onDelete={handleDeleteItem}
-                      onPreviewImage={(target) => setPreviewItem(target)}
-                    />
+                  {filteredItems.map((item, idx) => (
+                    <StaggeredReveal key={item.id} index={idx} staggerDelayMs={38} travelDistancePx={14}>
+                      <ExpenseItemCard
+                        item={item}
+                        onQuantityChange={handleQuantityChange}
+                        onQuickPhotoPick={(itemId, rawDataUrl) =>
+                          setQuickCropTarget({ itemId, src: rawDataUrl })
+                        }
+                        onEdit={(target) => {
+                          setEditingItem(target);
+                          setFormOpen(true);
+                        }}
+                        onDelete={handleDeleteItem}
+                        onPreviewImage={(target) => setPreviewItem(target)}
+                      />
+                    </StaggeredReveal>
                   ))}
                 </ResponsiveGrid>
               ) : (
@@ -564,7 +584,8 @@ export function App() {
               onGlobalReset={handleGlobalReset}
             />
           ) : null}
-        </div>
+          </motion.div>
+        </AnimatePresence>
       </ReadableContent>
 
       {/* Extended FAB on expenses view */}

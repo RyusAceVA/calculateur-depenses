@@ -1,6 +1,8 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { Moon, Palette, RotateCcw, Sun, Sunset, Zap } from 'lucide-react';
 import type { CuratedPaletteId, ExpressiveColorMode, ExpressiveContrastLevel } from '@expressive-kit/color';
+import { useExpressiveMotion } from '@expressive-kit/motion';
 import { useExpressiveTheme } from '@expressive-kit/theme';
 import {
   Button,
@@ -22,6 +24,7 @@ const PALETTE_OPTIONS: readonly { id: CuratedPaletteId; label: string; dotColor:
 export function AppearanceView() {
   const { mode, paletteId, contrast, setMode, setPaletteId, setContrast, resetTheme } =
     useExpressiveTheme();
+  const motionCfg = useExpressiveMotion();
   const { showSnackbar } = useSnackbar();
 
   return (
@@ -63,14 +66,21 @@ export function AppearanceView() {
           </span>
           <div className="palette-swatch-grid">
             {PALETTE_OPTIONS.map((p) => (
-              <button
+              <motion.button
                 key={p.id}
                 type="button"
                 className="palette-swatch-btn"
                 data-selected={paletteId === p.id}
-                onClick={(e) => setPaletteId(p.id, e)}
+                whileHover={motionCfg.isCalm ? undefined : { y: -2, scale: 1.02 }}
+                whileTap={motionCfg.isCalm ? undefined : { scale: 0.96 }}
+                transition={motionCfg.fastSpatial}
+                onClick={(e) => {
+                  motionCfg.haptics.perform('selection');
+                  setPaletteId(p.id, e);
+                }}
               >
                 <span
+                  className="palette-swatch-dot"
                   style={{
                     width: 18,
                     height: 18,
@@ -80,7 +90,7 @@ export function AppearanceView() {
                   }}
                 />
                 <span>{p.label}</span>
-              </button>
+              </motion.button>
             ))}
           </div>
         </div>

@@ -1,6 +1,8 @@
 import React, { useRef } from 'react';
+import { motion } from 'motion/react';
 import { Camera, Minus, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Card, IconButton, TonalIconBadge, Tooltip } from '@expressive-kit/components';
+import { useExpressiveMotion } from '@expressive-kit/motion';
 import { useExpressiveTheme } from '@expressive-kit/theme';
 import { CATEGORIES, type ExpenseItem } from '../types';
 import {
@@ -30,6 +32,7 @@ export function ExpenseItemCard({
   onPreviewImage,
 }: ExpenseItemCardProps) {
   const { scheme } = useExpressiveTheme();
+  const motionCfg = useExpressiveMotion();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const categoryMeta = CATEGORIES.find((c) => c.id === item.category) ?? CATEGORIES[CATEGORIES.length - 1];
   const totalQty = getItemTotalQuantity(item);
@@ -48,7 +51,13 @@ export function ExpenseItemCard({
   };
 
   return (
-    <Card variant="filled" padding={14} className="expense-card">
+    <motion.div
+      layout={!motionCfg.isCalm}
+      whileHover={motionCfg.isCalm ? undefined : { y: -4 }}
+      transition={motionCfg.fastSpatial}
+      style={{ height: '100%' }}
+    >
+      <Card variant="filled" padding={14} className="expense-card">
       <input
         ref={fileInputRef}
         type="file"
@@ -174,7 +183,15 @@ export function ExpenseItemCard({
           >
             <Minus size={16} />
           </button>
-          <span className="qty-stepper-value">{formatNumber(item.quantity)}</span>
+          <motion.span
+            key={item.quantity}
+            initial={motionCfg.isCalm ? false : { scale: 1.22 }}
+            animate={{ scale: 1 }}
+            transition={motionCfg.fastSpatial}
+            className="qty-stepper-value"
+          >
+            {formatNumber(item.quantity)}
+          </motion.span>
           <button
             type="button"
             className="qty-stepper-btn"
@@ -203,9 +220,18 @@ export function ExpenseItemCard({
           <div style={{ fontSize: '0.74rem', color: 'var(--ek-color-on-surface-variant)', fontWeight: 600 }}>
             Total objet
           </div>
-          <div className="expense-total-price">{formatCurrency(totalPrice)}</div>
+          <motion.div
+            key={totalPrice}
+            initial={motionCfg.isCalm ? false : { scale: 1.1, opacity: 0.75 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={motionCfg.fastSpatial}
+            className="expense-total-price"
+          >
+            {formatCurrency(totalPrice)}
+          </motion.div>
         </div>
       </div>
     </Card>
+    </motion.div>
   );
 }
